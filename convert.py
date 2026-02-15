@@ -4,6 +4,12 @@ Universal Model Converter for DeepDream-MLX.
 Converts PyTorch (.pth) and Torch7 (.t7) models to MLX (.npz).
 Also supports auto-downloading standard Places365 models.
 Defaults to float16 for optimal performance on Apple Silicon.
+
+PIPELINE USAGE:
+1. Identify a model you want to port (e.g. from timm).
+2. Run: python convert.py --download <model_name> --dest models
+3. Implement the corresponding architecture class in deepdream/models/.
+4. Register it in deepdream/__init__.py.
 """
 
 import os

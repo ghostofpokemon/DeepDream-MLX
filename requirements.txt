@@ -10,3 +10,4 @@ rich
 timm
 nicegui
 requests
+regex
