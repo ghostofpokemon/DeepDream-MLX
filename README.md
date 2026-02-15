@@ -160,6 +160,45 @@ python dream.py --input love.jpg --model densenet121 --output dream.jpg
 python tui.py
 ```
 
+## 🌀 New Features (2025 Updates)
+
+### 🧠 CLIP Dreaming (Text-Guided)
+Guide your dreams with text prompts using CLIP (running natively via MLX). Instead of maximizing existing features, this optimizes the image to match your text description.
+
+```bash
+python dream.py --input assets/example_googlenet.jpg --text "a psychedelic painting of a cyberpunk city"
+```
+
+### 👁️ Neuron Visualization
+Inspect what individual neurons "see" by maximizing a specific channel. This is useful for understanding what features a specific filter is looking for.
+
+```bash
+# Visualize channel 15 of the default layer
+python dream.py --input assets/example_googlenet.jpg --model googlenet --channel 15
+```
+
+### 🖥️ Intuitive TUI
+Launch the new Terminal User Interface for an interactive experience:
+
+```bash
+python tui.py
+```
+- Select models from a dropdown.
+- Pick layers to dream on (multi-select).
+- Enter text prompts for CLIP.
+- Watch the dream unfold in real-time logs.
+
+### 🔄 Model Conversion Pipeline
+To add new CNNs to DeepDream-MLX:
+
+1.  **Get Weights**: Use `convert.py` to download and convert PyTorch/timm weights to MLX format (`.npz`).
+    ```bash
+    # Example: Download and convert ResNet18
+    python convert.py --download resnet18 --dest models
+    ```
+2.  **Implement Model**: Create a corresponding MLX model class in `deepdream/models/`. You need to define the architecture (layers) to match the weights.
+3.  **Register**: Add your new model class to `MODEL_REGISTRY` in `deepdream/__init__.py`, specifying the default layers to dream on.
+
 ## 🛠️ Advanced Tools (`scripts/`)
 
 We have moved power tools to the `scripts/` directory:

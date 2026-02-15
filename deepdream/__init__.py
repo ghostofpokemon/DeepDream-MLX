@@ -243,7 +243,7 @@ def get_pyramid_shapes(base_shape: Tuple[int, int], num_octaves: int, scale: flo
 def deepdream(
     model,
     img_np: np.ndarray,
-    layers: List[str],
+    layers: Optional[List[str]],
     steps: int,
     lr: float,
     num_octaves: int,
@@ -252,6 +252,7 @@ def deepdream(
     smoothing: float,
     guide_img_np: Optional[np.ndarray] = None,
     min_size: int = 0,
+    custom_loss_func: Optional[Callable[[Any, mx.array], mx.array]] = None,
 ) -> np.ndarray:
     img = preprocess(img_np)
     base_h, base_w = img.shape[1:3]
@@ -259,12 +260,16 @@ def deepdream(
 
     for nh, nw in pyramid_shapes:
         img = resize_bilinear(img, nh, nw)
+
         guide_features = {}
-        if guide_img_np is not None:
+        if guide_img_np is not None and custom_loss_func is None:
             guide_resized = resize_bilinear(preprocess(guide_img_np), nh, nw)
             _, guide_features = model.forward_with_endpoints(guide_resized)
 
         def loss_fn(x):
+            if custom_loss_func is not None:
+                return custom_loss_func(model, x)
+
             endpoints = model.forward_with_endpoints(x)[1]
             loss = mx.zeros(())
             for name in layers:
@@ -351,6 +356,7 @@ def run_dream(
     preset: Optional[str] = None,
     weights: Optional[str] = None,
     logger: Optional[Callable[[str], None]] = print,
+    custom_loss_func: Optional[Callable[[Any, mx.array], mx.array]] = None,
 ) -> Tuple[np.ndarray, Dict[str, str]]:
     name = model_name.lower()
     if name not in MODEL_REGISTRY:
@@ -403,6 +409,7 @@ def run_dream(
         smoothing=effective_smoothing,
         guide_img_np=guide_image_np,
         min_size=min_size,
+        custom_loss_func=custom_loss_func,
     )
 
     meta = {
